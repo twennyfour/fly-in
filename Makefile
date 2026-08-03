@@ -1,38 +1,42 @@
-PY			:= python3
-SRC_DIR		:= src
-VENV		:= .venv
-VENV_PY		:= $(VENV)/bin/python3
-VENV_PIP	:= $(VENV)/bin/pip
+UV				:= $(HOME)/.local/bin/uv
+UV_PROJECT_ENV	:= .venv
+CACHE_DIR		:= .cache
+UV_CACHE_DIR	:= $(CACHE_DIR)/uv
+UV_ENV			:= UV_CACHE_DIR=$(UV_CACHE_DIR) UV_PROJECT_ENVIRONMENT=$(UV_PROJECT_ENV)
 
-.PHONY: install run debug clean fclean lint lint-strict
+ARGS			?=
 
-run: install
-	uv run $(PY) -m $(SRC_DIR)
+.PHONY: install run debug lint lint-strict clean fclean test
 
 install:
-	$(PY) -m venv $(VENV)
-	$(VENV_PIP) install --upgrade pip
-	$(VENV_PIP) install uv
+	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
+	mkdir -p $(UV_PROJECT_ENV)
+	mkdir -p $(UV_CACHE_DIR)
+	$(UV_ENV) $(UV) sync
+
+run: install
+	$(UV_ENV) $(UV) run python -B -m src $(ARGS)
 
 debug: install
-	$(VENV_PY) -m pdb $(MAIN)
-
-clean:
-	find . \( -name "__pycache__" -o -name ".mypy_cache" \) -type d -exec rm -rf {} +
-
-fclean: clean
-	rm -rf $(VENV)
+	$(UV_ENV) $(UV) run python -B -m pdb -m src
 
 lint: install
-	$(VENV_PY) -m flake8 --exclude=$(VENV) .
-	$(VENV_PY) -m mypy . \
-		--exclude '$(VENV)' \
-		--warn-return-any \
-		--warn-unused-ignores \
-		--ignore-missing-imports \
-		--disallow-untyped-defs \
-		--check-untyped-defs
+	$(UV_ENV) $(UV) run flake8 .
+	$(UV_ENV) $(UV) run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict: install
-	$(VENV_PY) -m flake8 --exclude=$(VENV) .
-	$(VENV_PY) -m mypy . --exclude '$(VENV)' --strict
+	$(UV_ENV) $(UV) run flake8 .
+	$(UV_ENV) $(UV) run mypy . --strict
+
+clean:
+	find . -type d -name "__pycache__" -exec rm -rf {} +
+	find . -type d -name ".mypy_cache" -exec rm -rf {} +
+	find . -type d -name ".pytest_cache" -exec rm -rf {} +
+
+fclean: clean
+	rm -rf $(UV_PROJECT_ENV)
+	rm -rf $(CACHE_DIR)
+	rm -rf uv.lock
+
+test: install
+	$(UV_ENV) $(UV) run pytest

@@ -1,0 +1,25 @@
+[project]
+name = "fly-in"
+version = "0.1.0"
+description = "mleitao's fly-in project"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic",
+]
+
+[dependency-groups]
+dev = [
+    "flake8",
+    "mypy",
+	"pytest",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.mypy]
+exclude = ['^\.venv/', '^\.cache/']
