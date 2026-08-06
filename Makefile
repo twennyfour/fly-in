@@ -18,7 +18,7 @@ run: install
 	$(UV_ENV) $(UV) run python -B -m src $(ARGS)
 
 debug: install
-	$(UV_ENV) $(UV) run python -B -m pdb -m src
+	$(UV_ENV) $(UV) run python -B -m pdb -m src $(ARGS)
 
 lint: install
 	$(UV_ENV) $(UV) run flake8 .
