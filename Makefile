@@ -20,11 +20,11 @@ run: install
 debug: install
 	$(UV_ENV) $(UV) run python -B -m pdb -m src $(ARGS)
 
-lint: install
+lint: install clean
 	$(UV_ENV) $(UV) run flake8 .
 	$(UV_ENV) $(UV) run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
-lint-strict: install
+lint-strict: install clean
 	$(UV_ENV) $(UV) run flake8 .
 	$(UV_ENV) $(UV) run mypy . --strict
 
