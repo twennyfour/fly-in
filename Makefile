@@ -36,7 +36,6 @@ clean:
 fclean: clean
 	rm -rf $(UV_PROJECT_ENV)
 	rm -rf $(CACHE_DIR)
-	rm -rf uv.lock
 
 test: install
 	$(UV_ENV) $(UV) run pytest
