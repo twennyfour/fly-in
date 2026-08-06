@@ -242,7 +242,7 @@ class MapParser:
         for entry in block.split():
             if entry.count("=") != 1:
                 raise ValueError(f"malformed metadata entry {entry!r}")
-            key, value = entry.split()
+            key, value = entry.split("=")
             if key not in allowed:
                 raise ValueError(f"unknown metadata key {key!r}")
             if not value:
