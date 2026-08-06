@@ -1,5 +1,6 @@
 import sys
 
+
 def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print("usage: python -m src <map_file>", file=sys.stderr)
