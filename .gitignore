@@ -1,8 +1,5 @@
-maps/
-uv.lock
 .venv/
 .cache/
 __pycache__/
-*.pyc
 .mypy_cache/
 .pytest_cache/
