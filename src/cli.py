@@ -6,6 +6,7 @@ from .errors import FlyInError
 from .flow.scheduler import Scheduler
 from .parser import MapParser
 from .render.text import ColorTextRenderer
+from .simulation import Simulation
 
 
 def main(argv: list[str]) -> int:
@@ -23,12 +24,8 @@ def main(argv: list[str]) -> int:
     try:
         scenario = MapParser(argv[0]).parse()
         schedule = Scheduler(scenario).solve()
+        Simulation(scenario, schedule).run(ColorTextRenderer())
     except FlyInError as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
-    renderer = ColorTextRenderer()
-    renderer.begin(scenario)
-    for index, moves in enumerate(schedule, start=1):
-        renderer.show_turn(index, moves)
-    renderer.finish(schedule.turns)
     return 0
