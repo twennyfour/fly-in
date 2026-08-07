@@ -388,6 +388,7 @@ class PygameView(Renderer):
         elif key == pygame.K_SPACE:
             self._paused = not self._paused
         elif key == pygame.K_RIGHT:
+            self._paused = True
             self._stepping = True
         elif key in (pygame.K_PLUS, pygame.K_EQUALS, pygame.K_KP_PLUS):
             self._turn_seconds = max(0.05, self._turn_seconds / 1.5)
@@ -654,7 +655,7 @@ class PygameView(Renderer):
         self._bar = []
         keys = (
             ("space", "resume" if self._paused else "pause"),
-            (">", "step"),
+            ("right", "step"),
             ("+/-", "speed"),
             ("l", "labels"),
             ("f", "fullscreen"),
