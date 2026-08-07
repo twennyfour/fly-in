@@ -23,6 +23,8 @@ from .palette import (
     PAPER,
     RGB,
     STONE,
+    HINT,
+    MUTED,
     ember,
     snap,
     zone_rgb,
@@ -42,7 +44,7 @@ BLAST_SIZE: Final[int] = 32
 SHOWN_PER_ZONE: Final[int] = 4
 CROWDED: Final[int] = 20
 OFFSETS: Final[tuple[tuple[int, int], ...]] = (
-    (0, -17), (-15, -11), (15, -11), (0, -32),
+    (0, 0), (-9, -8), (9, -8), (0, -16),
 )
 FLAP_MS: Final[int] = 110
 BOOM_MS: Final[int] = 190
@@ -90,6 +92,8 @@ class PygameView(Renderer):
         self._points: dict[str, tuple[int, int]] = {}
         self._font: pygame.font.Font | None = None
         self._captions: list[tuple[int, int, str]] = []
+        self._bar: list[tuple[str, RGB]] = []
+        self._status: list[tuple[str, RGB]] = []
         self._fly: list[pygame.Surface] = []
         self._boom: list[pygame.Surface] = []
 
@@ -624,23 +628,43 @@ class PygameView(Renderer):
         self._blasts = alive
 
     def _draw_bar(self, index: int) -> None:
-        """Draw the strip of numbers and keys along the bottom.
+        """Lay out the strip of numbers and keys along the bottom.
+
+        The bar ignores the label switch: it is the only thing telling
+        you which keys exist, so hiding it would hide the way to bring
+        it back.
 
         Args:
             index: 1-based number of the turn being played.
         """
-        if not self._labels:
-            return
         pygame.draw.rect(
             self._canvas, INK, pygame.Rect(0, HEIGHT - BAR, WIDTH, BAR)
         )
-        text = (
-            f"turn {index}  delivered {len(self._delivered)}"
-            f"/{self._scenario.nb_drones}  "
-            f"[SPACE] {'resume' if self._paused else 'pause'}  "
-            "[>] step  [+/-] speed  [L] labels  [F] fullscreen  [Q] quit"
+        pygame.draw.line(
+            self._canvas, MUTED,
+            (0, HEIGHT - BAR), (WIDTH, HEIGHT - BAR),
         )
-        self._captions.append((-1, HEIGHT - BAR + 2, text))
+        delivered = f"{len(self._delivered)}/{self._scenario.nb_drones}"
+        self._status = [
+            ("turn ", MUTED),
+            (str(index), PAPER),
+            ("   delivered ", MUTED),
+            (delivered, PAPER),
+        ]
+        self._bar = []
+        keys = (
+            ("space", "resume" if self._paused else "pause"),
+            (">", "step"),
+            ("+/-", "speed"),
+            ("l", "labels"),
+            ("f", "fullscreen"),
+            ("q", "quit"),
+        )
+        for key, action in keys:
+            if self._bar:
+                self._bar.append(("    ", MUTED))
+            self._bar.append((key.upper() + " ", HINT))
+            self._bar.append((action, MUTED))
 
     def _show(self) -> None:
         """Blow the drawing up to the window and flip it.
@@ -657,6 +681,7 @@ class PygameView(Renderer):
             pygame.transform.scale(self._canvas, size), corner
         )
         self._write_captions(corner, factor)
+        self._write_bar(corner, factor)
         pygame.display.flip()
 
     def _factor(self) -> int:
@@ -686,8 +711,64 @@ class PygameView(Renderer):
         for x, y, text in self._captions:
             drawn = self._font.render(text, True, PAPER, INK)
             top = corner[1] + y * factor
-            if x < 0:
-                self._window.blit(drawn, (corner[0] + 4, top))
-                continue
             middle = corner[0] + x * factor - drawn.get_width() // 2
             self._window.blit(drawn, (middle, top))
+
+    def _write_bar(self, corner: tuple[int, int], factor: int) -> None:
+        """Write the status bar across the bottom of the window.
+
+        The keys sit in the middle and the running totals in the right
+        corner, so the numbers never shuffle the keys sideways as they
+        grow. On a narrow window the keys give way rather than run
+        into the totals.
+
+        Args:
+            corner: Where the blown-up drawing starts on the window.
+            factor: How many screen pixels one drawn pixel takes.
+        """
+        if self._font is None:
+            return
+        keys = self._render(self._bar)
+        totals = self._render(self._status)
+        keys_width = sum(piece.get_width() for piece in keys)
+        totals_width = sum(piece.get_width() for piece in totals)
+        strip = corner[1] + (HEIGHT - BAR) * factor
+        y = strip + (BAR * factor - self._font.get_height()) // 2
+        width = WIDTH * factor
+        right = corner[0] + width - totals_width - 4 * factor
+        middle = corner[0] + (width - keys_width) // 2
+        middle = min(middle, right - keys_width - 6 * factor)
+        self._blit_run(keys, max(corner[0] + 2 * factor, middle), y)
+        self._blit_run(totals, right, y)
+
+    def _render(
+        self, pieces: list[tuple[str, RGB]]
+    ) -> list[pygame.Surface]:
+        """Draw each colored piece of the bar on its own.
+
+        Args:
+            pieces: The text and color of each piece.
+
+        Returns:
+            One surface per piece, in order.
+
+        Raises:
+            ValueError: If no font was opened.
+        """
+        if self._font is None:
+            raise ValueError("no font to write the bar with")
+        return [self._font.render(text, True, tone) for text, tone in pieces]
+
+    def _blit_run(
+        self, pieces: list[pygame.Surface], x: int, y: int
+    ) -> None:
+        """Lay a row of pieces down side by side.
+
+        Args:
+            pieces: The surfaces to place.
+            x: Where the row starts.
+            y: The top of the row.
+        """
+        for piece in pieces:
+            self._window.blit(piece, (x, y))
+            x += piece.get_width()

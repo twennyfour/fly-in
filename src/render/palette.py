@@ -19,6 +19,8 @@ DIRT: Final[RGB] = (122, 92, 62)
 STONE: Final[RGB] = (110, 110, 118)
 INK: Final[RGB] = (28, 26, 34)
 PAPER: Final[RGB] = (236, 236, 228)
+HINT: Final[RGB] = (240, 216, 96)
+MUTED: Final[RGB] = (152, 152, 160)
 
 TERRAIN: Final[tuple[RGB, ...]] = (
     GRASS_DARK,
