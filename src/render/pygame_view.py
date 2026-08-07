@@ -21,6 +21,7 @@ from .palette import (
     GRASS_LIGHT,
     INK,
     PAPER,
+    RAINBOW,
     RGB,
     STONE,
     HINT,
@@ -47,6 +48,7 @@ OFFSETS: Final[tuple[tuple[int, int], ...]] = (
     (0, -12), (12, 0), (-12, 0), (0, 12),
 )
 LABEL_DROP: Final[int] = 12
+RAINBOW_MS: Final[int] = 130
 FLAP_MS: Final[int] = 110
 BOOM_MS: Final[int] = 190
 ASSETS: Final[str] = "assets"
@@ -460,7 +462,7 @@ class PygameView(Renderer):
         radius = ZONE_RADIUS + (
             1 if zone.role is not ZoneRole.INTERMEDIATE else 0
         )
-        pygame.draw.circle(self._canvas, zone_rgb(zone.color), spot, radius)
+        pygame.draw.circle(self._canvas, self._fill_of(zone), spot, radius)
         pygame.draw.circle(self._canvas, INK, spot, radius, 1)
         if zone.zone_type is ZoneType.PRIORITY:
             pygame.draw.circle(self._canvas, PAPER, spot, radius + 2, 1)
@@ -468,6 +470,25 @@ class PygameView(Renderer):
             for step in range(8):
                 angle = step * 45
                 self._dot_ring(spot, radius + 2, angle)
+
+    @staticmethod
+    def _fill_of(zone: Zone) -> RGB:
+        """Pick the color a zone is filled with this frame.
+
+        A zone that calls itself rainbow names an animation rather
+        than a color, so it walks the bright end of the palette
+        instead of settling on one entry.
+
+        Args:
+            zone: The zone being drawn.
+
+        Returns:
+            The color to fill it with.
+        """
+        if zone.color is not None and zone.color.lower() == "rainbow":
+            step = pygame.time.get_ticks() // RAINBOW_MS
+            return RAINBOW[step % len(RAINBOW)]
+        return zone_rgb(zone.color)
 
     def _dot_ring(
         self, spot: tuple[int, int], radius: int, angle: int

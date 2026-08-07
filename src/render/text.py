@@ -22,7 +22,49 @@ ANSI_COLORS: Final[dict[str, str]] = {
     "grey": "\x1b[90m",
     "orange": "\x1b[38;5;208m",
     "pink": "\x1b[38;5;213m",
+    "crimson": "\x1b[38;5;160m",
+    "darkred": "\x1b[38;5;88m",
+    "maroon": "\x1b[38;5;52m",
+    "gold": "\x1b[38;5;220m",
+    "lime": "\x1b[38;5;118m",
+    "violet": "\x1b[38;5;135m",
+    "teal": "\x1b[38;5;30m",
+    "navy": "\x1b[38;5;18m",
+    "silver": "\x1b[38;5;250m",
+    "brown": "\x1b[38;5;130m",
+    "rainbow": "\x1b[38;5;201m",
 }
+ANSI_UNNAMED: Final[tuple[str, ...]] = (
+    "\x1b[38;5;109m",
+    "\x1b[38;5;144m",
+    "\x1b[38;5;139m",
+    "\x1b[38;5;151m",
+)
+
+
+def ansi_of(color: str | None) -> str | None:
+    """Pick the escape code a zone's name is printed in.
+
+    A color word the table does not know is not an error, since the
+    subject fixes no list of names. Rather than printing it plain,
+    which reads as a bug next to its coloured neighbours, the word is
+    spread over a few neutral codes by its letters: the same word
+    always lands on the same color.
+
+    Args:
+        color: The map's ``color=`` value, or None when it gave none.
+
+    Returns:
+        The escape code to wrap the name in, or None for an uncolored
+        zone.
+    """
+    if color is None:
+        return None
+    known = ANSI_COLORS.get(color.lower())
+    if known is not None:
+        return known
+    spread = sum(ord(letter) for letter in color)
+    return ANSI_UNNAMED[spread % len(ANSI_UNNAMED)]
 
 
 class TextRenderer(Renderer):
@@ -75,9 +117,10 @@ class TextRenderer(Renderer):
 class ColorTextRenderer(TextRenderer):
     """Prints the same lines, colored by destination zone.
 
-    The map's ``color=`` metadata drives the escape codes. A color the
-    table does not know is printed plain: the subject fixes no list of
-    color names.
+    The map's ``color=`` metadata drives the escape codes, through the
+    same rule the graphical view follows: a known word keeps its
+    meaning, an unknown one is given a stable color of its own. A zone
+    that named no color is the only one printed plain.
     """
 
     def __init__(self, enabled: bool | None = None) -> None:
@@ -102,8 +145,7 @@ class ColorTextRenderer(TextRenderer):
         label = move.label()
         if not self._enabled:
             return label
-        color = move.placement.current_zone().color
-        escape = ANSI_COLORS.get(color) if color is not None else None
+        escape = ansi_of(move.placement.current_zone().color)
         if escape is None:
             return label
         return f"{escape}{label}{RESET}"

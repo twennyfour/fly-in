@@ -69,6 +69,17 @@ FIRE: Final[tuple[RGB, ...]] = (
 )
 
 
+RAINBOW: Final[tuple[RGB, ...]] = (
+    ZONE_COLORS["red"],
+    ZONE_COLORS["orange"],
+    ZONE_COLORS["yellow"],
+    ZONE_COLORS["green"],
+    ZONE_COLORS["cyan"],
+    ZONE_COLORS["blue"],
+    ZONE_COLORS["purple"],
+)
+
+
 def zone_rgb(color: str | None) -> RGB:
     """Pick the palette color a zone is drawn in.
 
