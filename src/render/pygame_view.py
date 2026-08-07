@@ -40,12 +40,13 @@ MARGIN: Final[int] = 30
 BAR: Final[int] = 12
 ZONE_RADIUS: Final[int] = 8
 DRONE_SIZE: Final[int] = 20
-BLAST_SIZE: Final[int] = 32
+BLAST_SIZE: Final[int] = 26
 SHOWN_PER_ZONE: Final[int] = 4
 CROWDED: Final[int] = 20
 OFFSETS: Final[tuple[tuple[int, int], ...]] = (
-    (0, 0), (-9, -8), (9, -8), (0, -16),
+    (0, -12), (12, 0), (-12, 0), (0, 12),
 )
+LABEL_DROP: Final[int] = 12
 FLAP_MS: Final[int] = 110
 BOOM_MS: Final[int] = 190
 ASSETS: Final[str] = "assets"
@@ -510,7 +511,7 @@ class PygameView(Renderer):
         text = zone.name
         if zone.role is ZoneRole.INTERMEDIATE and held:
             text = f"{text} {held}/{zone.max_drones}"
-        self._captions.append((spot[0], spot[1] + ZONE_RADIUS + 3, text))
+        self._captions.append((spot[0], spot[1] + LABEL_DROP, text))
 
     def _occupancy(self) -> dict[str, int]:
         """Count the drones standing in each zone.
@@ -542,7 +543,9 @@ class PygameView(Renderer):
             for rank, drone in enumerate(drones):
                 if rank >= SHOWN_PER_ZONE:
                     break
-                self._draw_drone(drone, before, along, rank)
+                self._draw_drone(
+                    drone, before, along, rank, len(drones)
+                )
             if len(drones) > SHOWN_PER_ZONE and self._labels:
                 self._draw_crowd(label, len(drones) - SHOWN_PER_ZONE)
 
@@ -551,7 +554,8 @@ class PygameView(Renderer):
         drone: int,
         before: dict[int, Placement],
         along: float,
-        rank: int
+        rank: int,
+        crowd: int,
     ) -> None:
         """Draw one drone at its place in this frame.
 
@@ -560,10 +564,13 @@ class PygameView(Renderer):
             before: Where every drone stood when the turn began.
             along: How far through the turn this frame its, 0 to 1.
             rank: Its place in the queue sharing the same spot.
+            crowd: How many drones share that spot.
         """
         was = self._spot_of(before[drone])
         now = self._spot_of(self._places[drone])
-        shift = OFFSETS[rank % len(OFFSETS)]
+        shift = (0, 0)
+        if crowd > 1:
+            shift = OFFSETS[rank % len(OFFSETS)]
         x = round(was[0] + (now[0] - was[0]) * along) + shift[0]
         y = round(was[1] + (now[1] - was[1]) * along) + shift[1]
         if not self._fly:
