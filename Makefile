@@ -4,7 +4,7 @@ CACHE_DIR		:= .cache
 UV_CACHE_DIR	:= $(CACHE_DIR)/uv
 UV_ENV			:= UV_CACHE_DIR=$(UV_CACHE_DIR) UV_PROJECT_ENVIRONMENT=$(UV_PROJECT_ENV)
 
-ARGS			?=
+MAP				?=
 
 .PHONY: install run debug lint lint-strict clean fclean test
 
@@ -15,10 +15,10 @@ install:
 	$(UV_ENV) $(UV) sync
 
 run: install
-	$(UV_ENV) $(UV) run python -B -m src $(ARGS)
+	$(UV_ENV) $(UV) run python -B -m src $(MAP)
 
 debug: install
-	$(UV_ENV) $(UV) run python -B -m pdb -m src $(ARGS)
+	$(UV_ENV) $(UV) run python -B -m pdb -m src $(MAP)
 
 lint: install clean
 	$(UV_ENV) $(UV) run flake8 .
