@@ -6,7 +6,7 @@ UV_ENV			:= UV_CACHE_DIR=$(UV_CACHE_DIR) UV_PROJECT_ENVIRONMENT=$(UV_PROJECT_ENV
 
 MAP				?=
 
-.PHONY: install run debug lint lint-strict clean fclean test
+.PHONY: install run visual debug lint lint-strict clean fclean test
 
 install:
 	@command -v $(UV) >/dev/null 2>&1 || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -16,6 +16,9 @@ install:
 
 run: install
 	$(UV_ENV) $(UV) run python -B -m src $(MAP)
+
+visual: install
+	$(UV_ENV) $(UV) run python -B -m src --visual $(MAP)
 
 debug: install
 	$(UV_ENV) $(UV) run python -B -m pdb -m src $(MAP)
