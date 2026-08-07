@@ -3,26 +3,9 @@
 import sys
 
 from .errors import FlyInError
+from .flow.scheduler import Scheduler
 from .parser import MapParser
-from .scenario import Scenario
-
-
-def summarize(scenario: Scenario) -> str:
-    """Describe a parsed map in one line.
-
-    Args:
-        scenario: The map that was read.
-
-    Returns:
-        A human-readable summary of its size.
-    """
-    network = scenario.network
-    return (
-        f"{scenario.nb_drones} drones, "
-        f"{len(network)} zones, "
-        f"{len(network.connections)} connections, "
-        f"{network.start.name} -> {network.end.name}"
-    )
+from .render.text import ColorTextRenderer
 
 
 def main(argv: list[str]) -> int:
@@ -39,8 +22,13 @@ def main(argv: list[str]) -> int:
         return 1
     try:
         scenario = MapParser(argv[0]).parse()
+        schedule = Scheduler(scenario).solve()
     except FlyInError as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
-    print(summarize(scenario))
+    renderer = ColorTextRenderer()
+    renderer.begin(scenario)
+    for index, moves in enumerate(schedule, start=1):
+        renderer.show_turn(index, moves)
+    renderer.finish(schedule.turns)
     return 0
