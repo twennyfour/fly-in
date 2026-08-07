@@ -35,13 +35,14 @@ import pygame  # noqa: E402
 WIDTH: Final[int] = 640
 HEIGHT: Final[int] = 360
 MARGIN: Final[int] = 30
-BAR: Final[int] = 13
-ZONE_RADIUS: Final[int] = 7
-DRONE_SIZE: Final[int] = 13
-BLAST_SIZE: Final[int] = 22
+BAR: Final[int] = 12
+ZONE_RADIUS: Final[int] = 8
+DRONE_SIZE: Final[int] = 20
+BLAST_SIZE: Final[int] = 32
 SHOWN_PER_ZONE: Final[int] = 4
+CROWDED: Final[int] = 20
 OFFSETS: Final[tuple[tuple[int, int], ...]] = (
-    (0, -13), (-11, -8), (11, -8), (0, -24),
+    (0, -17), (-15, -11), (15, -11), (0, -32),
 )
 FLAP_MS: Final[int] = 110
 BOOM_MS: Final[int] = 190
@@ -88,6 +89,7 @@ class PygameView(Renderer):
         self._blasts: list[Blast] = []
         self._points: dict[str, tuple[int, int]] = {}
         self._font: pygame.font.Font | None = None
+        self._captions: list[tuple[int, int, str]] = []
         self._fly: list[pygame.Surface] = []
         self._boom: list[pygame.Surface] = []
 
@@ -116,6 +118,7 @@ class PygameView(Renderer):
         self._load_sprites()
         self._measure()
         self._ground = self._bake()
+        self._labels = len(scenario.network) <= CROWDED
         self._places = {
             drone: AtZone(scenario.network.start)
             for drone in range(1, scenario.nb_drones + 1)
@@ -147,16 +150,20 @@ class PygameView(Renderer):
         ends = pygame.time.get_ticks() + 2500
         while not self._closed and pygame.time.get_ticks() < ends:
             self._pump()
+            if self._closed:
+                break
             self._paint(total_turns, dict(self._places), 1.0)
             self._clock.tick(60)
         self._shut()
 
     def _open_font(self) -> None:
         """Fetch a font and carry on without labels if there is none."""
+        factor = self._factor()
         try:
-            self._font = pygame.font.Font(None, 11)
+            self._font = pygame.font.Font(None, 7 * factor + 6)
         except (pygame.error, NotImplementedError, ImportError):
             self._font = None
+        self._font_factor = factor
 
     def _load_sprites(self) -> None:
         """Read the drone artwork, if it is there to read."""
@@ -198,9 +205,8 @@ class PygameView(Renderer):
             for y in range(height):
                 if sprite.get_at((x, y))[3] < 128:
                     continue
-                for dx in (0, 1, 2):
-                    for dy in (0, 1, 2):
-                        lifted.set_at((x + dx, y + dy), (*PAPER, 255))
+                for dx, dy in ((1, 0), (0, 1), (2, 1), (1, 2)):
+                    lifted.set_at((x + dx, y + dy), (*PAPER, 255))
         lifted.blit(sprite, (1, 1))
         return lifted
 
@@ -308,7 +314,7 @@ class PygameView(Renderer):
         """
         start = self._points[link.a]
         end = self._points[link.b]
-        width = min(3 + link.max_link_capacity, 9) + swell
+        thickness = min(1 + link.max_link_capacity, 7) + swell
         steps = max(
             abs(end[0] - start[0]), abs(end[1] - start[1]), 1
         )
@@ -316,7 +322,7 @@ class PygameView(Renderer):
             along = step / steps
             x = round(start[0] + (end[0] - start[0]) * along)
             y = round(start[1] + (end[1] - start[1]) * along)
-            radius = max(1, width // 2 + rng.choice((-1, 0, 0, 1)))
+            radius = thickness + rng.choice((0, 0, 0, 1))
             pygame.draw.circle(ground, color, (x, y), radius)
 
     def _play(self, index: int, before: dict[int, Placement]) -> None:
@@ -330,6 +336,8 @@ class PygameView(Renderer):
         frame = 0
         while frame < frames and not self._closed:
             self._pump()
+            if self._closed:
+                break
             if self._paused and not self._stepping:
                 self._paint(index, before, frame / frames)
                 self._clock.tick(60)
@@ -413,6 +421,7 @@ class PygameView(Renderer):
             before: Where every drone stood when the turn began.
             along: How far through the turn this frame sits, 0 to 1.
         """
+        self._captions.clear()
         self._canvas.blit(self._ground, (0, 0))
         self._draw_zones()
         self._draw_drones(before, along)
@@ -493,14 +502,10 @@ class PygameView(Renderer):
             spot: Where it sits on the surface.
             held: How many drones stand there right now.
         """
-        if self._font is None:
-            return
         text = zone.name
         if zone.role is ZoneRole.INTERMEDIATE and held:
             text = f"{text} {held}/{zone.max_drones}"
-        drawn = self._font.render(text, False, PAPER, INK)
-        left = spot[0] - drawn.get_width() // 2
-        self._canvas.blit(drawn, (left, spot[1] + ZONE_RADIUS + 3))
+        self._captions.append((spot[0], spot[1] + ZONE_RADIUS + 3, text))
 
     def _occupancy(self) -> dict[str, int]:
         """Count the drones standing in each zone.
@@ -577,8 +582,9 @@ class PygameView(Renderer):
         spot = self._points.get(label)
         if spot is None or self._font is None:
             return
-        drawn = self._font.render(f"+{extra}", False, PAPER, INK)
-        self._canvas.blit(drawn, (spot[0] + ZONE_RADIUS, spot[1] - 10))
+        self._captions.append(
+            (spot[0] + ZONE_RADIUS + 8, spot[1] - 12, f"+{extra}")
+        )
 
     def _spot_of(self, place: Placement) -> tuple[int, int]:
         """Find the pixel a placement sits on.
@@ -623,7 +629,7 @@ class PygameView(Renderer):
         Args:
             index: 1-based number of the turn being played.
         """
-        if not self._labels or self._font is None:
+        if not self._labels:
             return
         pygame.draw.rect(
             self._canvas, INK, pygame.Rect(0, HEIGHT - BAR, WIDTH, BAR)
@@ -634,8 +640,7 @@ class PygameView(Renderer):
             f"[SPACE] {'resume' if self._paused else 'pause'}  "
             "[>] step  [+/-] speed  [L] labels  [F] fullscreen  [Q] quit"
         )
-        drawn = self._font.render(text, False, PAPER)
-        self._canvas.blit(drawn, (4, HEIGHT - BAR + 3))
+        self._captions.append((-1, HEIGHT - BAR + 2, text))
 
     def _show(self) -> None:
         """Blow the drawing up to the window and flip it.
@@ -644,11 +649,45 @@ class PygameView(Renderer):
         block; whatever does not divide evenly becomes a border.
         """
         window = self._window.get_size()
-        factor = max(1, min(window[0] // WIDTH, window[1] // HEIGHT))
+        factor = self._factor()
         size = (WIDTH * factor, HEIGHT * factor)
+        corner = ((window[0] - size[0]) // 2, (window[1] - size[1]) // 2)
         self._window.fill(INK)
         self._window.blit(
-            pygame.transform.scale(self._canvas, size),
-            ((window[0] - size[0]) // 2, (window[1] - size[1]) // 2),
+            pygame.transform.scale(self._canvas, size), corner
         )
+        self._write_captions(corner, factor)
         pygame.display.flip()
+
+    def _factor(self) -> int:
+        """Work out how many screen pixels one drawn pixel takes.
+
+        Returns:
+            The whole number the drawing is blown up by.
+        """
+        window = self._window.get_size()
+        return max(1, min(window[0] // WIDTH, window[1] // HEIGHT))
+
+    def _write_captions(
+        self, corner: tuple[int, int], factor: int
+    ) -> None:
+        """Write the queued text straight onto the window.
+
+        Args:
+            corner: Where the blown-up drawing starts on the window.
+            factor: How many screen pixels one drawn pixel takes.
+        """
+        if self._font is None:
+            return
+        if factor != self._font_factor:
+            self._open_font()
+            if self._font is None:
+                return
+        for x, y, text in self._captions:
+            drawn = self._font.render(text, True, PAPER, INK)
+            top = corner[1] + y * factor
+            if x < 0:
+                self._window.blit(drawn, (corner[0] + 4, top))
+                continue
+            middle = corner[0] + x * factor - drawn.get_width() // 2
+            self._window.blit(drawn, (middle, top))
