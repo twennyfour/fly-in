@@ -38,3 +38,49 @@ class Renderer(ABC):
         Args:
             total_turns: Length of the run, which is its score.
         """
+
+
+class Broadcast(Renderer):
+    """Shows one run on several views at once.
+
+    It exists so :meth:`src.simulate.Simulation.run` keeps taking a
+    single renderer while the graphical view runs alongside the text
+    one. Widening the simulator to accept a list would move this loop
+    into the part of the program that enforces the rules.
+    """
+
+    def __init__(self, *views: Renderer) -> None:
+        """Group several views behind one.
+
+        Args:
+            *views: The views to show the run on, in order.
+        """
+        self._views = views
+
+    def begin(self, scenario: Scenario) -> None:
+        """Open every view.
+
+        Args:
+            scenario: The map and drone count about to be replayed.
+        """
+        for view in self._views:
+            view.begin(scenario)
+
+    def show_turn(self, index: int, moves: list[Move]) -> None:
+        """Show one turn on every view.
+
+        Args:
+            index: 1-based number of the turn.
+            moves: The drones that moved.
+        """
+        for view in self._views:
+            view.show_turn(index, moves)
+
+    def finish(self, total_turns: int) -> None:
+        """Close every view.
+
+        Args:
+            total_turns: Length of the run.
+        """
+        for view in self._views:
+            view.finish(total_turns)
