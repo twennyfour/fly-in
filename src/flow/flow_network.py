@@ -162,6 +162,37 @@ class FlowNetwork:
                 pushed += found
         return pushed
 
+    def forward_arcs_from(self, node: int) -> list[int]:
+        """List the arcs leaving a node, reverse arcs excluded.
+
+        Args:
+            node: The node to look around.
+
+        Returns:
+            The identifiers of the arcs that were added at this node.
+
+        Raises:
+            ValueError: If no such node exists.
+        """
+        self._check_node(node)
+        return [arc for arc in self._head[node] if arc % 2 == 0]
+
+    def target(self, arc: int) -> int:
+        """Name the node an arc points at.
+
+        Args:
+            arc: An identifier returned by :meth:`add_edge`.
+
+        Returns:
+            The node the arc enters.
+
+        Raises:
+            ValueError: If the identifier names no forward arc.
+        """
+        if arc < 0 or arc >= len(self._to) or arc % 2 == 1:
+            raise ValueError(f"{arc} is not a forward arc")
+        return self._to[arc]
+
     def _check_node(self, node: int) -> None:
         """Reject a node identifier the network does not hold.
 
