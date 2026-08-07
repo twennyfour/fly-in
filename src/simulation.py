@@ -33,7 +33,7 @@ class Simulation:
         Raises:
             ValueError: If the schedule belongs to another scenario.
         """
-        if schedule._scenario == scenario:
+        if schedule._scenario is not scenario:
             raise ValueError("schedule and scenario do not match")
         self._scenario = scenario
         self._schedule = schedule
