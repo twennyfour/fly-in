@@ -119,13 +119,13 @@ class Schedule:
     """
 
     def __init__(self, scenario: Scenario) -> None:
-        """Start an empty schedule for once scenario.
+        """Start an empty schedule for one scenario.
 
         Args:
             scenario: The map and drone count being solved.
         """
         self._scenario = scenario
-        self._turns: list[list[Move]]
+        self._turns: list[list[Move]] = []
 
     @property
     def scenario(self) -> Scenario:
