@@ -20,6 +20,9 @@ MAPS: list[str] = [
     "maps/hard/02_capacity_hell.txt",
     "maps/hard/03_ultimate_challenge.txt",
     "maps/challenger/01_the_impossible_dream.txt",
+    "maps/edge/01_blocked_detour.txt",
+    "maps/edge/02_sealed_exit.txt",
+    "maps/edge/03_link_capacity.txt",
 ]
 
 BROKEN: list[tuple[str, str, str]] = [
