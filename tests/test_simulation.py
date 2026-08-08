@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from src.errors import SimulationError
+from src.errors import FlyInError, SimulationError
 from src.flow.scheduler import Scheduler
 from src.parser import MapParser
 from src.render.base import Renderer
@@ -23,6 +23,8 @@ TARGETS: dict[str, int] = {
     "maps/hard/02_capacity_hell.txt": 35,
     "maps/hard/03_ultimate_challenge.txt": 45,
     "maps/challenger/01_the_impossible_dream.txt": 45,
+    "maps/edge/01_blocked_detour.txt": 5,
+    "maps/edge/03_link_capacity.txt": 2,
 }
 
 PLAIN = """nb_drones: 2
@@ -133,6 +135,27 @@ def test_every_map_replays_within_its_target(path: str) -> None:
     scenario = MapParser(path).parse()
     schedule = Scheduler(scenario).solve()
     assert replay(scenario, schedule) <= TARGETS[path]
+
+
+def test_a_map_with_no_way_through_is_refused() -> None:
+    """A goal walled off by blocked zones is reported, not searched."""
+    scenario = MapParser("maps/edge/02_sealed_exit.txt").parse()
+    with pytest.raises(FlyInError, match="no route"):
+        Scheduler(scenario).solve()
+
+
+def test_blocked_zones_are_never_entered() -> None:
+    """The detour map routes around its blocked zone, not through."""
+    scenario = MapParser("maps/edge/01_blocked_detour.txt").parse()
+    schedule = Scheduler(scenario).solve()
+    visited = {
+        place.zone.name
+        for turn in range(schedule.turns + 1)
+        for place in schedule.positions_at(turn).values()
+        if isinstance(place, AtZone)
+    }
+    assert "rubble" not in visited
+    assert "bypass2" in visited
 
 
 def test_a_legal_run_is_accepted(tmp_path: Path) -> None:
