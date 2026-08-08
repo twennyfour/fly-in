@@ -508,16 +508,25 @@ class PygameView(Renderer):
     def _draw_rocks(self, spot: tuple[int, int]) -> None:
         """Draw a blocked zone as a heap of stones.
 
+        The lumps are measured from the zone radius rather than fixed,
+        so a blocked zone always fills as much room as a passable one
+        and reads as terrain instead of as a hole in the map.
+
         Args:
             spot: Where the zone sits on the surface.
         """
-        for dx, dy, size in ((-3, 1, 4), (2, 2, 3), (0, -2, 4)):
-            pygame.draw.circle(
-                self._canvas, STONE, (spot[0] + dx, spot[1] + dy), size
-            )
-            pygame.draw.circle(
-                self._canvas, INK, (spot[0] + dx, spot[1] + dy), size
-            )
+        pygame.draw.circle(self._canvas, DIRT_DARK, spot, ZONE_RADIUS)
+        big = max(3, ZONE_RADIUS * 3 // 5)
+        step = max(2, ZONE_RADIUS // 2)
+        lumps = (
+            (-step, step // 2, big),
+            (step, step // 2, big - 1),
+            (0, -step, big),
+        )
+        for dx, dy, size in lumps:
+            middle = (spot[0] + dx, spot[1] + dy)
+            pygame.draw.circle(self._canvas, STONE, middle, size)
+            pygame.draw.circle(self._canvas, INK, middle, size, 1)
 
     def _draw_name(
         self, zone: Zone, spot: tuple[int, int], held: int
