@@ -561,6 +561,12 @@ class PygameView(Renderer):
     ) -> None:
         """Draw every drone partway between its two positions.
 
+        Only drones standing still are ever left out. A crowded zone
+        would otherwise be a pile of sprites, so past a handful the
+        rest are counted instead of drawn. A drone on its way
+        somewhere is at a place of its own for the whole turn, so it
+        is always drawn however many share its destination.
+
         Args:
             before: Where every drone stood when the turn began.
             along: How far through the turn this frame sits, 0 to 1.
@@ -570,14 +576,17 @@ class PygameView(Renderer):
             if drone not in self._delivered:
                 crowds.setdefault(place.label(), []).append(drone)
         for label, drones in crowds.items():
+            hidden = 0
             for rank, drone in enumerate(drones):
-                if rank >= SHOWN_PER_ZONE:
-                    break
+                resting = before[drone] == self._places[drone]
+                if rank >= SHOWN_PER_ZONE and resting:
+                    hidden += 1
+                    continue
                 self._draw_drone(
                     drone, before, along, rank, len(drones)
                 )
-            if len(drones) > SHOWN_PER_ZONE and self._labels:
-                self._draw_crowd(label, len(drones) - SHOWN_PER_ZONE)
+            if hidden and self._labels:
+                self._draw_crowd(label, hidden)
 
     def _draw_drone(
         self,
