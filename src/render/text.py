@@ -52,7 +52,7 @@ def ansi_of(color: str | None) -> str | None:
     always lands on the same color.
 
     Args:
-        color: The map's ``color=`` value, or None when it gave none.
+        color: The map's color= value, or None when it gave none.
 
     Returns:
         The escape code to wrap the name in, or None for an uncolored
@@ -109,7 +109,7 @@ class TextRenderer(Renderer):
             move: The movement to spell.
 
         Returns:
-            The plain ``D<ID>-<place>`` form.
+            The plain D<ID>-<place> form.
         """
         return move.label()
 
@@ -117,7 +117,7 @@ class TextRenderer(Renderer):
 class ColorTextRenderer(TextRenderer):
     """Prints the same lines, colored by destination zone.
 
-    The map's ``color=`` metadata drives the escape codes, through the
+    The map's color= metadata drives the escape codes, through the
     same rule the graphical view follows: a known word keeps its
     meaning, an unknown one is given a stable color of its own. A zone
     that named no color is the only one printed plain.
@@ -140,7 +140,7 @@ class ColorTextRenderer(TextRenderer):
             move: The movement to spell.
 
         Returns:
-            The ``D<ID>-<place>`` form, colored when possible.
+            The D<ID>-<place> form, colored when possible.
         """
         label = move.label()
         if not self._enabled:

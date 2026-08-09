@@ -7,7 +7,7 @@ from dataclasses import dataclass
 class Connection:
     """A bidirectional link between two zones.
 
-    Endpoints are stored by name rather than by ``Zone`` object: a
+    Endpoints are stored by name rather than by Zone object: a
     connection line can be read before its zones are looked up, and
     names keep the two frozen dataclasses free of cycles.
 
@@ -25,7 +25,7 @@ class Connection:
     def key(self) -> tuple[str, str]:
         """Order-independent identity of this connection.
 
-        ``a-b`` and ``b-a`` name the same link, so both yield the same
+        a-b and b-a name the same link, so both yield the same
         key and duplicates collapse in a dictionary.
 
         Returns:

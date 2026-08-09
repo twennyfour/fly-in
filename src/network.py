@@ -7,8 +7,8 @@ from .zone import Zone, ZoneRole
 class Network:
     """A map's zones and the connections between them.
 
-    Structural rules are enforced here and reported as ``ValueError``.
-    The parser catches those and re-raises them as ``ParserError`` with
+    Structural rules are enforced here and reported as ValueError.
+    The parser catches those and re-raises them as ParserError with
     the line number attached, so this class stays unaware of the files.
     """
 

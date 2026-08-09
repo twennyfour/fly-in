@@ -11,7 +11,7 @@ class Renderer(ABC):
 
     The simulator drives these calls while it walks the schedule, so a
     view never has to replay the run itself. A graphical view animates
-    inside :meth:`show_turn`; the text view simply prints.
+    inside show_turn; the text view simply prints.
     """
 
     @abstractmethod
@@ -43,7 +43,7 @@ class Renderer(ABC):
 class Broadcast(Renderer):
     """Shows one run on several views at once.
 
-    It exists so :meth:`src.simulate.Simulation.run` keeps taking a
+    It exists so src.simulate.Simulation.run keeps taking a
     single renderer while the graphical view runs alongside the text
     one. Widening the simulator to accept a list would move this loop
     into the part of the program that enforces the rules.

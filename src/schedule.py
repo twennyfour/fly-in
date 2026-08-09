@@ -93,7 +93,7 @@ class Move:
     """One drone changing place during one turn.
 
     Attributes:
-        drone_id: 1-based identifier, printed as ``D1``.
+        drone_id: 1-based identifier, printed as D1.
         placement: Where the drone ends the turn.
     """
 
@@ -113,7 +113,7 @@ class Schedule:
     """The ordered turns of a run.
 
     A turn records only the drones that moved, because the output
-    format omits the others. :meth:`positions_at` replays those deltas
+    format omits the others. positions_at replays those deltas
     for callers that need every drone at once, such as a graphical
     view.
     """

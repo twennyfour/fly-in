@@ -31,7 +31,7 @@ def test_parallel_routes_add_up() -> None:
 def test_flow_is_taken_back_when_a_route_was_a_mistake() -> None:
     """A greedy first choice must not cap the answer.
 
-    Sending a unit along ``0-1-2-3`` blocks both remaining routes, so
+    Sending a unit along 0-1-2-3 blocks both remaining routes, so
     a solver without reverse arcs would stop at one unit. Dinic pushes
     back along the middle arc and reaches two.
     """

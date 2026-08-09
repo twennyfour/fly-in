@@ -2,7 +2,7 @@
 
 The class here knows nothing about zones, drones or turns: it moves
 units through numbered nodes. Everything specific to the simulation is
-built on top of it by :mod:`src.flow.time_expanded`.
+built on top of it by src.flow.time_expanded.
 """
 
 from collections import deque
@@ -13,12 +13,12 @@ class FlowNetwork:
 
     Arcs are kept in one flat list. Adding an arc appends two entries,
     the arc itself and a reverse arc of capacity zero, so the reverse
-    of arc ``e`` is always ``e ^ 1``. Pushing units forward subtracts
+    of arc e is always e ^ 1. Pushing units forward subtracts
     from one and adds to the other, which is what lets the algorithm
     take back an earlier decision instead of committing to it.
 
     The solver is incremental. Nodes and arcs may be added between
-    calls to :meth:`max_flow`, and the next call resumes from the
+    calls to max_flow, and the next call resumes from the
     residual capacities the previous one left behind. Adding arcs only
     ever grants capacity, so flow already pushed stays valid and the
     new call merely looks for the paths that opened up.
@@ -77,7 +77,7 @@ class FlowNetwork:
             capacity: Units the arc may carry, zero or more.
 
         Returns:
-            The identifier of the arc, used later by :meth:`flow_on`.
+            The identifier of the arc, used later by flow_on.
 
         Raises:
             ValueError: If a node is unknown, if both ends are the same
@@ -105,7 +105,7 @@ class FlowNetwork:
         along the forward one, so no separate bookkeeping is needed.
 
         Args:
-            arc: An identifier returned by :meth:`add_edge`.
+            arc: An identifier returned by add_edge.
 
         Returns:
             The units carried.
@@ -121,7 +121,7 @@ class FlowNetwork:
         """Report how many more units an arc could carry.
 
         Args:
-            arc: An identifier returned by :meth:`add_edge`.
+            arc: An identifier returned by add_edge.
 
         Returns:
             The capacity left.
@@ -181,7 +181,7 @@ class FlowNetwork:
         """Name the node an arc points at.
 
         Args:
-            arc: An identifier returned by :meth:`add_edge`.
+            arc: An identifier returned by add_edge.
 
         Returns:
             The node the arc enters.

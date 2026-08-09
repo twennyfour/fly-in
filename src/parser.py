@@ -1,4 +1,4 @@
-"""Reading a map file into a :class:`~src.scenario.Scenario`."""
+"""Reading a map file into a Scenario."""
 
 from typing import Final
 
@@ -26,9 +26,9 @@ LINK_KEYS: Final[frozenset[str]] = frozenset({"max_link_capacity"})
 class MapParser:
     """Turns the lines of a map file into a scenario.
 
-    Every helper reports a problem as a plain ``ValueError`` carrying
-    only the reason. :meth:`_handle_line` is the single place that
-    knows the line number, and it converts those into ``ParserError``.
+    Every helper reports a problem as a plain ValueError carrying
+    only the reason. _handle_line is the single place that
+    knows the line number, and it converts those into ParserError.
     """
 
     def __init__(self, path: str) -> None:
@@ -123,7 +123,7 @@ class MapParser:
         """Record the drone count declared by the first line.
 
         Args:
-            rest: Text after the ``nb_drones:`` keyword.
+            rest: Text after the nb_drones: keyword.
 
         Raises:
             ValueError: If the count was already given, or is not a
@@ -134,7 +134,7 @@ class MapParser:
         self._nb_drones = self._positive_int(rest, "nb_drones")
 
     def _parse_zone(self, role: ZoneRole, rest: str) -> Zone:
-        """Build a zone from ``hub``-family line.
+        """Build a zone from hub-family line.
 
         Args:
             role: Whether the keyword was start, end or plain hub.
@@ -171,7 +171,7 @@ class MapParser:
         )
 
     def _parse_connection(self, rest: str) -> Connection:
-        """Build a connection from a ``connection:`` line.
+        """Build a connection from a connection: line.
 
         Args:
             rest: Text after the colon.
@@ -225,7 +225,7 @@ class MapParser:
 
     @staticmethod
     def _parse_metadata(block: str, allowed: frozenset[str]) -> dict[str, str]:
-        """Read the ``key=value`` pairs of metadata block.
+        """Read the key=value pairs of metadata block.
 
         Args:
             block: Contents of the block, without its brackets.

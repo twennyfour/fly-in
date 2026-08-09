@@ -1,7 +1,7 @@
 """The fixed color palette the graphical view draws with.
 
 Everything on screen comes from here, which is what keeps a map full
-of arbitrary ``color=`` words looking like one picture instead of a
+of arbitrary color= words looking like one picture instead of a
 handful of clashing primaries. The slots are split in two: terrain
 colors are dark and muted so they stay in the background, and zone
 colors are bright so they never disappear into the grass.
@@ -98,7 +98,7 @@ def zone_rgb(color: str | None) -> RGB:
     the same color and two different words rarely collide.
 
     Args:
-        color: The map's ``color=`` value, or None when it gave none.
+        color: The map's color= value, or None when it gave none.
 
     Returns:
         The color to fill the zone with.

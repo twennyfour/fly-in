@@ -1,6 +1,6 @@
 """Replaying a schedule while checking every rule of the flight.
 
-Nothing here comes from :mod:`src.flow`. The solver decides what the
+Nothing here comes from src.flow. The solver decides what the
 drones do; this module works out, from the map alone, whether they
 were allowed to do it.
 """

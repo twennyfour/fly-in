@@ -27,7 +27,7 @@ class ZoneType(Enum):
         """Unpack the member value into named attributes.
 
         Args:
-            label: Spelling used by the ``zone=`` metadata key.
+            label: Spelling used by the zone= metadata key.
             cost: Number of turns a drone spends entering this zone.
         """
         self.label = label
@@ -38,7 +38,7 @@ class ZoneType(Enum):
         """Look a zone type up by its map-file spelling.
 
         Args:
-            label: Value of a ``zone=`` metadata key.
+            label: Value of a zone= metadata key.
 
         Returns:
             The matching zone type.
@@ -86,11 +86,11 @@ class Zone:
     def capacity(self) -> int:
         """Drones this zone may hold in a single turn.
 
-        The start and end zones are unbounded, so any ``max_drones``
+        The start and end zones are unbounded, so any max_drones
         the map declares on them is stored but never applied.
 
         Returns:
-            The occupancy limit, or ``UNLIMITED`` for start and end.
+            The occupancy limit, or UNLIMITED for start and end.
         """
         if self.role is not ZoneRole.INTERMEDIATE:
             return UNLIMITED

@@ -23,8 +23,6 @@ TARGETS: dict[str, int] = {
     "maps/hard/02_capacity_hell.txt": 35,
     "maps/hard/03_ultimate_challenge.txt": 45,
     "maps/challenger/01_the_impossible_dream.txt": 45,
-    "maps/edge/01_blocked_detour.txt": 5,
-    "maps/edge/03_link_capacity.txt": 2,
 }
 
 PLAIN = """nb_drones: 2
@@ -49,6 +47,34 @@ hub: a 1 0 [max_drones=2]
 end_hub: g 2 0
 connection: s-a [max_link_capacity=1]
 connection: a-g [max_link_capacity=2]
+"""
+
+SEALED = """nb_drones: 2
+start_hub: start 0 0
+hub: wall_north 1 1 [zone=blocked]
+hub: wall_south 1 -1 [zone=blocked]
+hub: outpost 1 0
+end_hub: goal 2 0
+connection: start-wall_north
+connection: start-wall_south
+connection: start-outpost
+connection: wall_north-goal
+connection: wall_south-goal
+"""
+
+DETOUR = """nb_drones: 3
+start_hub: start 0 0
+hub: rubble 1 0 [zone=blocked]
+hub: bypass1 1 1 [max_drones=2]
+hub: bypass2 2 1 [max_drones=2]
+hub: bypass3 3 1 [max_drones=2]
+end_hub: goal 4 0
+connection: start-rubble
+connection: rubble-goal
+connection: start-bypass1 [max_link_capacity=2]
+connection: bypass1-bypass2 [max_link_capacity=2]
+connection: bypass2-bypass3 [max_link_capacity=2]
+connection: bypass3-goal [max_link_capacity=2]
 """
 
 WALLED = """nb_drones: 1
@@ -137,16 +163,16 @@ def test_every_map_replays_within_its_target(path: str) -> None:
     assert replay(scenario, schedule) <= TARGETS[path]
 
 
-def test_a_map_with_no_way_through_is_refused() -> None:
+def test_a_map_with_no_way_through_is_refused(tmp_path: Path) -> None:
     """A goal walled off by blocked zones is reported, not searched."""
-    scenario = MapParser("maps/edge/02_sealed_exit.txt").parse()
+    scenario = MapParser(write(tmp_path, SEALED)).parse()
     with pytest.raises(FlyInError, match="no route"):
         Scheduler(scenario).solve()
 
 
-def test_blocked_zones_are_never_entered() -> None:
-    """The detour map routes around its blocked zone, not through."""
-    scenario = MapParser("maps/edge/01_blocked_detour.txt").parse()
+def test_blocked_zones_are_never_entered(tmp_path: Path) -> None:
+    """A route around a blocked zone is taken, never through it."""
+    scenario = MapParser(write(tmp_path, DETOUR)).parse()
     schedule = Scheduler(scenario).solve()
     visited = {
         place.zone.name
